@@ -31,5 +31,9 @@ updates:
     labels:
       - "ci"
       - "automated"
+    # Ignore major version updates to prioritize stability
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: "ci"
