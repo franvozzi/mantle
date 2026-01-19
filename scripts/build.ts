@@ -1,5 +1,5 @@
 /**
- * Bun Build Script for AI Privacy Shield
+ * Bun Build Script for Mantle
  * Bundles the extension for Chrome
  */
 
@@ -19,7 +19,7 @@ async function ensureDir(dir: string): Promise<void> {
 
 async function build(): Promise<void> {
     const startTime = performance.now();
-    console.log('🔨 Building AI Shield...\n');
+    console.log('🔨 Building Mantle...\n');
 
     // Ensure dist directories exist
     await ensureDir(join(distDir, 'background'));

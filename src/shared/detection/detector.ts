@@ -65,7 +65,7 @@ export class Detector {
 
         const duration = performance.now() - startTime;
         if (duration > 50) {
-            console.warn(`[AI Shield] Detection took ${duration.toFixed(2)}ms - exceeds 50ms target`);
+            console.warn(`[Mantle] Detection took ${duration.toFixed(2)}ms - exceeds 50ms target`);
         }
 
         return result;

@@ -1,9 +1,9 @@
-# 🛡️ AI Privacy Shield - Product Requirements Document
+# 🛡️ Mantle - Product Requirements Document
 **Version:** 2.1 (Bun Edition)
 **Status:** Active Development
 
 ## 1. Resumen Ejecutivo
-AI Privacy Shield es una extensión de navegador "Local-First" que intercepta, sanitiza y restaura información sensible (PII, Secretos, Datos Financieros) en tiempo real al interactuar con LLMs (ChatGPT, Claude, Gemini). Actúa como un proxy de seguridad de capa de aplicación sin depender de servidores externos.
+Mantle es una extensión de navegador "Local-First" que intercepta, sanitiza y restaura información sensible (PII, Secretos, Datos Financieros) en tiempo real al interactuar con LLMs (ChatGPT, Claude, Gemini). Actúa como un proxy de seguridad de capa de aplicación sin depender de servidores externos.
 
 ## 2. Funcionalidades Core (Functional Requirements)
 

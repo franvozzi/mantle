@@ -1,5 +1,5 @@
 /**
- * Content Script - DOM Interceptor for AI Privacy Shield
+ * Content Script - DOM Interceptor for Mantle
  * Runs in the "Isolated World" of each AI platform tab
  * 
  * STRATEGY: 
@@ -57,11 +57,11 @@ class ContentInterceptor {
         this.platform = detectPlatform();
 
         if (!this.platform) {
-            console.log('[AI Shield] Platform not supported on this page');
+            console.log('[Mantle] Platform not supported on this page');
             return;
         }
 
-        console.log(`[AI Shield] Initialized for ${this.platform.name}`);
+        console.log(`[Mantle] Initialized for ${this.platform.name}`);
 
         // Attach document-level capture listener immediately
         this.attachDocumentLevelCapture();
@@ -116,7 +116,7 @@ class ContentInterceptor {
     ): void {
         // If pending submit with clean data, allow through
         if (this.pendingSubmit) {
-            console.log('[AI Shield] Allowing pending submit');
+            console.log('[Mantle] Allowing pending submit');
             this.pendingSubmit = false;
             return;
         }
@@ -126,7 +126,7 @@ class ContentInterceptor {
 
         // If text matches our last scrubbed text, allow through
         if (text === this.lastScrubbedText && this.lastScrubbedText !== '') {
-            console.log('[AI Shield] Text already scrubbed, allowing');
+            console.log('[Mantle] Text already scrubbed, allowing');
             this.lastScrubbedText = '';
             return;
         }
@@ -135,10 +135,10 @@ class ContentInterceptor {
         e.stopImmediatePropagation();
         e.preventDefault();
 
-        console.log('[AI Shield] Blocked submit, analyzing text...');
+        console.log('[Mantle] Blocked submit, analyzing text...');
 
         if (this.isAnalyzing) {
-            console.log('[AI Shield] Already analyzing, please wait');
+            console.log('[Mantle] Already analyzing, please wait');
             return;
         }
 
@@ -253,7 +253,7 @@ class ContentInterceptor {
                 inputs.forEach((input) => {
                     if (!this.attachedElements.has(input)) {
                         this.attachedElements.add(input);
-                        console.log('[AI Shield] Found and registered input');
+                        console.log('[Mantle] Found and registered input');
                     }
                 });
             } catch { /* invalid selector */ }
@@ -263,7 +263,7 @@ class ContentInterceptor {
         const heuristicInput = findInputHeuristically();
         if (heuristicInput && !this.attachedElements.has(heuristicInput)) {
             this.attachedElements.add(heuristicInput);
-            console.log('[AI Shield] Found input via heuristics');
+            console.log('[Mantle] Found input via heuristics');
         }
     }
 
@@ -284,7 +284,7 @@ class ContentInterceptor {
             );
 
             if (response.entities.length > 0) {
-                console.log(`[AI Shield] Found ${response.entities.length} sensitive items`);
+                console.log(`[Mantle] Found ${response.entities.length} sensitive items`);
 
                 // Update input with scrubbed text
                 this.setInputText(input, response.scrubbedText);
@@ -296,7 +296,7 @@ class ContentInterceptor {
                 // Small delay for framework reactivity
                 await this.delay(50);
             } else {
-                console.log('[AI Shield] No sensitive data found');
+                console.log('[Mantle] No sensitive data found');
                 this.lastScrubbedText = text;
             }
 
@@ -318,7 +318,7 @@ class ContentInterceptor {
                 input.dispatchEvent(enterEvent);
             }
         } catch (error) {
-            console.error('[AI Shield] Analysis failed:', error);
+            console.error('[Mantle] Analysis failed:', error);
             // Fail open - allow submission
             this.pendingSubmit = true;
             this.lastScrubbedText = text;
@@ -455,10 +455,10 @@ class ContentInterceptor {
 
             if (restored !== text) {
                 responseEl.textContent = restored;
-                console.log('[AI Shield] Restored tokens in response');
+                console.log('[Mantle] Restored tokens in response');
             }
         } catch (error) {
-            console.error('[AI Shield] Token restoration failed:', error);
+            console.error('[Mantle] Token restoration failed:', error);
         }
     }
 
@@ -466,11 +466,11 @@ class ContentInterceptor {
      * Show notification
      */
     private showNotification(count: number): void {
-        const existing = document.querySelector('.ai-shield-notification');
+        const existing = document.querySelector('.mantle-notification');
         if (existing) existing.remove();
 
         const notification = document.createElement('div');
-        notification.className = 'ai-shield-notification';
+        notification.className = 'mantle-notification';
         notification.textContent = `🛡️ Protected ${count} sensitive item${count > 1 ? 's' : ''}`;
 
         Object.assign(notification.style, {
@@ -490,9 +490,9 @@ class ContentInterceptor {
             fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
         });
 
-        if (!document.querySelector('#ai-shield-styles')) {
+        if (!document.querySelector('#mantle-styles')) {
             const style = document.createElement('style');
-            style.id = 'ai-shield-styles';
+            style.id = 'mantle-styles';
             style.textContent = `
         @keyframes slideIn {
           from { transform: translateX(100%); opacity: 0; }

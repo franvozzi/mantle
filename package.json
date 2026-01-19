@@ -1,5 +1,5 @@
 {
-  "name": "ai-shield",
+  "name": "mantle",
   "version": "0.1.0",
   "description": "Protect your sensitive data when using AI assistants",
   "module": "index.ts",

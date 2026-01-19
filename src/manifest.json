@@ -1,9 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "AI Privacy Shield",
+  "name": "Mantle",
   "version": "0.1.0",
   "description": "Protect your sensitive data when using AI assistants",
-  "permissions": ["activeTab", "storage", "scripting", "offscreen"],
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "offscreen"
+  ],
   "host_permissions": [
     "https://chat.openai.com/*",
     "https://chatgpt.com/*",
@@ -22,7 +27,9 @@
         "https://claude.ai/*",
         "https://gemini.google.com/*"
       ],
-      "js": ["content/index.js"],
+      "js": [
+        "content/index.js"
+      ],
       "run_at": "document_idle"
     }
   ],

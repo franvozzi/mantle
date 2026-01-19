@@ -1,6 +1,6 @@
-# 🚀 Setup & Developer Guide: AI Privacy Shield
+# 🚀 Setup & Developer Guide: Mantle
 
-> Este es el archivo setup-guide.md detallado y optimizado para tu flujo de trabajo en Google Antigravity utilizando Bun. Está diseñado para que cualquier desarrollador (o tú mismo en el futuro) pueda levantar el entorno de la AI Privacy Shield de forma determinista y segura.
+> Este es el archivo setup-guide.md detallado y optimizado para tu flujo de trabajo en Google Antigravity utilizando Bun. Está diseñado para que cualquier desarrollador (o tú mismo en el futuro) pueda levantar el entorno de la Mantle de forma determinista y segura.
 
 Este documento describe el proceso de configuración, desarrollo y despliegue local de la extensión. Se asume un entorno basado en **Bun** para la gestión de paquetes y ejecución de tareas.
 
@@ -22,7 +22,7 @@ Sigue estos pasos para preparar el entorno local:
 
 ```bash
 # 1. Clonar el repositorio (o inicializar carpeta en Antigravity)
-mkdir ai-privacy-shield && cd ai-privacy-shield
+mkdir mantle && cd mantle
 
 # 2. Inicializar el proyecto con Bun
 bun init -y

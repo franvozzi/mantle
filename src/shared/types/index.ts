@@ -1,5 +1,5 @@
 /**
- * Core type definitions for AI Privacy Shield
+ * Core type definitions for Mantle
  */
 
 // Entity types detected by the engine

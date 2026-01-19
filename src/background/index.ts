@@ -1,5 +1,5 @@
 /**
- * Background Service Worker - Central Orchestrator for AI Privacy Shield
+ * Background Service Worker - Central Orchestrator for Mantle
  * Handles message routing, detection, vault management, and activity logging
  */
 
@@ -84,7 +84,7 @@ async function loadStats(): Promise<void> {
             detector.updateConfig({ sensitivity: stats.config.sensitivity });
         }
     } catch (error) {
-        console.error('[AI Shield] Failed to load stats:', error);
+        console.error('[Mantle] Failed to load stats:', error);
     }
 }
 
@@ -95,7 +95,7 @@ async function saveStats(): Promise<void> {
     try {
         await chrome.storage.local.set({ shieldStats: stats });
     } catch (error) {
-        console.error('[AI Shield] Failed to save stats:', error);
+        console.error('[Mantle] Failed to save stats:', error);
     }
 }
 
@@ -107,7 +107,7 @@ chrome.runtime.onMessage.addListener(
         handleMessage(message, sender)
             .then(sendResponse)
             .catch((error) => {
-                console.error('[AI Shield] Message handler error:', error);
+                console.error('[Mantle] Message handler error:', error);
                 sendResponse({ error: error.message });
             });
 
@@ -150,7 +150,7 @@ async function handleMessage(message: Message, sender: chrome.runtime.MessageSen
             return { success: true, enabled: stats.protectionEnabled };
 
         default:
-            console.warn('[AI Shield] Unknown message type:', message.type);
+            console.warn('[Mantle] Unknown message type:', message.type);
             return null;
     }
 }
@@ -222,7 +222,7 @@ async function analyzeText(text: string, sender: chrome.runtime.MessageSender): 
     });
 
     console.log(
-        `[AI Shield] Analyzed text: ${entities.length} entities found in ${processingTimeMs.toFixed(2)}ms`
+        `[Mantle] Analyzed text: ${entities.length} entities found in ${processingTimeMs.toFixed(2)}ms`
     );
 
     return {
@@ -331,11 +331,11 @@ setInterval(
     async () => {
         const pruned = await vault.pruneOld(30 * 60 * 1000);
         if (pruned > 0) {
-            console.log(`[AI Shield] Pruned ${pruned} old vault entries`);
+            console.log(`[Mantle] Pruned ${pruned} old vault entries`);
         }
     },
     5 * 60 * 1000
 );
 
 // Log startup
-console.log(`[AI Shield] Background service worker initialized (Session: ${sessionId})`);
+console.log(`[Mantle] Background service worker initialized (Session: ${sessionId})`);

@@ -1,8 +1,8 @@
-# 🛡️ AI Privacy Shield
+# 🛡️ Mantle
 
 > **Protect your sensitive data when using AI assistants**
 
-AI Privacy Shield is a browser extension that intercepts, sanitizes, and restores sensitive information (PII, Secrets, Financial Data) in real-time when interacting with LLMs like ChatGPT, Claude, and Gemini. It acts as an application-layer security proxy without relying on external servers.
+Mantle is a browser extension that intercepts, sanitizes, and restores sensitive information (PII, Secrets, Financial Data) in real-time when interacting with LLMs like ChatGPT, Claude, and Gemini. It acts as an application-layer security proxy without relying on external servers.
 
 ![Version](https://img.shields.io/badge/version-0.1.0-blue)
 ![License](https://img.shields.io/badge/license-Private-red)
@@ -66,8 +66,8 @@ For detailed technical architecture, see [ARCHITECTURE.MD](./ARCHITECTURE.MD).
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/your-username/ai-shield.git
-   cd ai-shield
+   git clone https://github.com/franvozzi/mantle.git
+   cd mantle
    ```
 
 2. **Install dependencies**
@@ -102,7 +102,7 @@ bun run typecheck
 ## 📁 Project Structure
 
 ```
-ai-shield/
+mantle/
 ├── src/
 │   ├── background/       # Service Worker (core orchestration)
 │   ├── content/          # Content scripts (DOM interception)
