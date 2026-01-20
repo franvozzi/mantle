@@ -7,7 +7,6 @@ import { motion } from 'framer-motion';
 import { ProtectionCard } from '../components/ProtectionCard';
 import { ActivityItem, type ActivityItemData } from '../components/ActivityItem';
 import {
-    ShieldCheckIcon,
     UserIcon,
     CreditCardIcon,
     MapPinIcon,
@@ -53,23 +52,19 @@ export function Console() {
                 marginBottom: 'var(--space-xl)',
             }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-md)' }}>
-                    <div style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 'var(--radius-md)',
-                        background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-cyan))',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'var(--bg-primary)',
-                    }}>
-                        <div style={{ width: 22, height: 22 }}>
-                            <ShieldCheckIcon />
-                        </div>
-                    </div>
+                    <img
+                        src="assets/logo.png"
+                        alt="Mantle Logo"
+                        style={{
+                            width: 40,
+                            height: 40,
+                            borderRadius: 'var(--radius-md)',
+                            objectFit: 'cover',
+                        }}
+                    />
                     <div>
                         <h1 style={{ fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' }}>
-                            Privacy Shield
+                            Mantle
                         </h1>
                         <div style={{
                             display: 'flex',

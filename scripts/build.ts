@@ -84,40 +84,61 @@ async function build(): Promise<void> {
     console.log('  📄 Copying manifest.json...');
     await copyFile(join(srcDir, 'manifest.json'), join(distDir, 'manifest.json'));
 
-    // Create placeholder icons if they don't exist
-    await createPlaceholderIcons();
+    // Copy icons from src/icons
+    console.log('  🎨 Copying icons...');
+    await copyIcons();
+
+    // Copy popup assets (logo, etc.)
+    await copyPopupAssets();
 
     const duration = (performance.now() - startTime).toFixed(0);
     console.log(`\n✅ Build complete in ${duration}ms`);
     console.log(`   Output: ${distDir}`);
 }
 
-async function createPlaceholderIcons(): Promise<void> {
-    const iconsDir = join(distDir, 'icons');
+// Copy icons from src/icons
+async function copyIcons(): Promise<void> {
+    const srcIconsDir = join(srcDir, 'icons');
+    const distIconsDir = join(distDir, 'icons');
     const sizes = [16, 48, 128];
 
     for (const size of sizes) {
-        const iconPath = join(iconsDir, `icon${size}.png`);
+        const srcIcon = join(srcIconsDir, `icon${size}.png`);
+        const distIcon = join(distIconsDir, `icon${size}.png`);
 
-        // Check if icon exists
-        const iconFile = Bun.file(iconPath);
-        if (await iconFile.exists()) continue;
+        const srcFile = Bun.file(srcIcon);
+        if (await srcFile.exists()) {
+            await copyFile(srcIcon, distIcon);
+        } else {
+            // Create a minimal valid PNG placeholder if src doesn't exist
+            console.log(`  ⚠️  Creating placeholder icon: icon${size}.png`);
+            const minimalPng = new Uint8Array([
+                0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+                0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+                0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00,
+                0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+                0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4, 0x00, 0x00, 0x00, 0x00, 0x49,
+                0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+            ]);
+            await Bun.write(distIcon, minimalPng);
+        }
+    }
+}
 
-        // Create a simple placeholder SVG converted to PNG
-        // For now, just create an empty file - user should replace with real icons
-        console.log(`  ⚠️  Creating placeholder icon: icon${size}.png`);
+// Copy popup assets folder
+async function copyPopupAssets(): Promise<void> {
+    const srcAssetsDir = join(srcDir, 'popup/assets');
+    const distAssetsDir = join(distDir, 'popup/assets');
 
-        // Create a minimal valid PNG (1x1 transparent pixel)
-        const minimalPng = new Uint8Array([
-            0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
-            0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-            0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00,
-            0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
-            0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4, 0x00, 0x00, 0x00, 0x00, 0x49,
-            0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
-        ]);
+    try {
+        const files = await readdir(srcAssetsDir);
+        await ensureDir(distAssetsDir);
 
-        await Bun.write(iconPath, minimalPng);
+        for (const file of files) {
+            await copyFile(join(srcAssetsDir, file), join(distAssetsDir, file));
+        }
+    } catch {
+        // Assets folder doesn't exist, that's OK
     }
 }
 
