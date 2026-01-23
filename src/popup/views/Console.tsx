@@ -123,7 +123,7 @@ export function Console({ onNavigate }: ConsoleProps) {
         if (typeof chrome !== 'undefined' && chrome.storage) {
             chrome.storage.local.get(['sensitivitySettings'], (result) => {
                 if (result.sensitivitySettings) {
-                    setSettings(prev => ({ ...prev, ...result.sensitivitySettings }));
+                    setSettings(prev => ({ ...prev, ...(result.sensitivitySettings as Partial<typeof settings>) }));
                 }
             });
         }
