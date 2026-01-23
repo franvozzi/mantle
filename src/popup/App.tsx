@@ -10,8 +10,9 @@ import { Logs } from './views/Logs';
 import { Settings } from './views/Settings';
 import { Account } from './views/Account';
 import { Rules } from './views/Rules';
+import { Preferences } from './views/Preferences';
 
-type ViewId = 'console' | 'logs' | 'rules' | 'settings' | 'account';
+type ViewId = 'console' | 'logs' | 'rules' | 'settings' | 'account' | 'preferences';
 
 interface NavItem {
     id: ViewId;
@@ -41,9 +42,11 @@ export function App() {
             case 'logs':
                 return <Logs />;
             case 'settings':
-                return <Settings onClose={() => setActiveView('console')} />;
+                return <Settings onClose={() => setActiveView('console')} onNavigate={setActiveView} />;
             case 'account':
-                return <Account />;
+                return <Account onNavigate={setActiveView} />;
+            case 'preferences':
+                return <Preferences onClose={() => setActiveView('account')} />;
             case 'rules':
                 return <Rules />;
             default:

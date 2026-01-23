@@ -80,12 +80,38 @@ function MenuItem({
     );
 }
 
-export function Account() {
+import { useActivityLog, useStats } from '../hooks/useBackgroundData';
+
+// ... (MenuItem component unchanged)
+
+type ViewId = 'console' | 'logs' | 'rules' | 'settings' | 'account' | 'preferences';
+
+interface AccountProps {
+    onNavigate?: (view: ViewId) => void;
+}
+
+export function Account({ onNavigate }: AccountProps) {
     const version = 'v2.4.0';
+    const { clear: clearLogs } = useActivityLog();
+    const { stats } = useStats();
+
+    const handleExportData = () => {
+        if (!stats) return;
+        const dataStr = JSON.stringify(stats, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mantle-export-${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
 
     return (
         <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            {/* Header */}
+            {/* ... Header and Profile Card ... */}
             <header className="header" style={{ background: 'var(--mono-bg)' }}>
                 <div className="header-logo">
                     <div className="header-icon">
@@ -161,16 +187,19 @@ export function Account() {
                         icon="settings"
                         label="Preferences"
                         sublabel="Language, notifications"
+                        onClick={() => onNavigate?.('preferences')}
                     />
                     <MenuItem
                         icon="help"
                         label="Help & Support"
                         sublabel="Documentation, FAQ"
+                        onClick={() => window.open('https://github.com/franvozzi/mantle', '_blank')}
                     />
                     <MenuItem
                         icon="info"
                         label="About"
                         sublabel="Version info, licenses"
+                        onClick={() => alert(`Mantle Privacy Shield\nVersion: ${version}\n\nLocal-first security for AI assistants.`)}
                     />
                 </div>
 
@@ -180,13 +209,21 @@ export function Account() {
                         <h3 className="section-title">Quick Actions</h3>
                     </div>
                     <div style={{ display: 'flex', gap: 12 }}>
-                        <button className="btn btn-secondary" style={{ flex: 1 }}>
+                        <button
+                            className="btn btn-secondary"
+                            style={{ flex: 1 }}
+                            onClick={handleExportData}
+                        >
                             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
                                 download
                             </span>
                             Export Data
                         </button>
-                        <button className="btn btn-secondary" style={{ flex: 1 }}>
+                        <button
+                            className="btn btn-secondary"
+                            style={{ flex: 1 }}
+                            onClick={clearLogs}
+                        >
                             <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
                                 delete
                             </span>

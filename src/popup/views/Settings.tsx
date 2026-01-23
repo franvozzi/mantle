@@ -5,9 +5,25 @@
 import React, { useState } from 'react';
 import { useStats, getTotalEntities } from '../hooks/useBackgroundData';
 
+type ViewId = 'console' | 'logs' | 'rules' | 'settings' | 'account';
+
 interface SettingsProps {
     onClose?: () => void;
+    onNavigate?: (view: ViewId) => void;
 }
+
+// ... (Toggle and Slider components remain unchanged, they are above or below this range? 
+// Wait, Toggle is lines 23-33. Slider is 36-81.
+// SettingsProps is lines 8-10.
+// I need to be careful with the range.
+// ViewId definition should go before SettingsProps.
+// Settings component starts at line 219.
+
+// Let's split this into two replacements or one large one?
+// Lines 8-10 (SettingsProps) and 219-230 (Settings sig + state).
+// They are far apart. I will use multi_replace_file_content or two replace_file_content calls.
+// Using single replace_file_content for Props and ViewId first.
+
 
 interface SensitivitySettings {
     credentialsEnabled?: boolean;
@@ -216,7 +232,7 @@ function LogPreviewItem({
     );
 }
 
-export function Settings({ onClose }: SettingsProps) {
+export function Settings({ onClose, onNavigate }: SettingsProps) {
     const { stats } = useStats();
 
     // Local state for settings
@@ -226,7 +242,7 @@ export function Settings({ onClose }: SettingsProps) {
     const [piiLevel, setPiiLevel] = useState(60);
     const [financialEnabled, setFinancialEnabled] = useState(true);
     const [financialLevel, setFinancialLevel] = useState(80);
-    const [locationEnabled, setLocationEnabled] = useState(false);
+    const [locationEnabled, setLocationEnabled] = useState(true);
     const [locationLevel, setLocationLevel] = useState(30);
 
     // Load settings from chrome.storage on mount
@@ -503,16 +519,18 @@ export function Settings({ onClose }: SettingsProps) {
                                 </span>
                                 Latest Logs
                             </h2>
-                            <button style={{
-                                width: 24,
-                                height: 24,
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                background: 'var(--mono-card)',
-                                border: '3px solid var(--mono-black)',
-                                cursor: 'pointer',
-                            }}>
+                            <button
+                                onClick={() => onNavigate?.('logs')}
+                                style={{
+                                    width: 24,
+                                    height: 24,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    background: 'var(--mono-card)',
+                                    border: '3px solid var(--mono-black)',
+                                    cursor: 'pointer',
+                                }}>
                                 <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
                                     arrow_forward
                                 </span>
