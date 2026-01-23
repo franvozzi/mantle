@@ -7,7 +7,8 @@
     "activeTab",
     "storage",
     "scripting",
-    "offscreen"
+    "offscreen",
+    "sidePanel"
   ],
   "host_permissions": [
     "https://chat.openai.com/*",
@@ -30,16 +31,19 @@
       "js": [
         "content/index.js"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_start"
     }
   ],
+  "side_panel": {
+    "default_path": "popup/index.html"
+  },
   "action": {
-    "default_popup": "popup/index.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
-    }
+    },
+    "default_title": "Mantle - Open Sidebar"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'"

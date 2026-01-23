@@ -116,6 +116,15 @@ chrome.runtime.onMessage.addListener(
 );
 
 /**
+ * Action click handler - Opens the side panel
+ */
+chrome.action.onClicked.addListener((tab) => {
+    if (tab.id) {
+        chrome.sidePanel.open({ tabId: tab.id });
+    }
+});
+
+/**
  * Route messages to appropriate handlers
  */
 async function handleMessage(message: Message, sender: chrome.runtime.MessageSender): Promise<unknown> {
