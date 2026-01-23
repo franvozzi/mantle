@@ -1,81 +1,106 @@
 /**
- * Main App Component with Tab Navigation
+ * Main App Component with Sidebar Navigation
+ * Industrial Design System
  */
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Console } from './views/Console';
-import { History } from './views/History';
+import { Logs } from './views/Logs';
 import { Settings } from './views/Settings';
-import {
-    GridIcon,
-    ClockIcon,
-    SettingsIcon
-} from './components/Icons';
+import { Account } from './views/Account';
+import { Rules } from './views/Rules';
 
-type TabId = 'console' | 'history' | 'settings';
+type ViewId = 'console' | 'logs' | 'rules' | 'settings' | 'account';
 
-interface Tab {
-    id: TabId;
+interface NavItem {
+    id: ViewId;
+    icon: string;
     label: string;
-    icon: React.ReactNode;
+    position: 'top' | 'bottom';
 }
 
-const tabs: Tab[] = [
-    { id: 'console', label: 'Console', icon: <GridIcon /> },
-    { id: 'history', label: 'History', icon: <ClockIcon /> },
-    { id: 'settings', label: 'Settings', icon: <SettingsIcon /> },
+const navItems: NavItem[] = [
+    { id: 'console', icon: 'home', label: 'Console', position: 'top' },
+    { id: 'logs', icon: 'list_alt', label: 'Logs', position: 'top' },
+    { id: 'rules', icon: 'rule', label: 'Rules', position: 'top' },
+    { id: 'settings', icon: 'tune', label: 'Settings', position: 'bottom' },
+    { id: 'account', icon: 'person', label: 'Account', position: 'bottom' },
 ];
 
 export function App() {
-    const [activeTab, setActiveTab] = useState<TabId>('console');
+    const [activeView, setActiveView] = useState<ViewId>('console');
+
+    const topNavItems = navItems.filter(item => item.position === 'top');
+    const bottomNavItems = navItems.filter(item => item.position === 'bottom');
+
+    const renderView = () => {
+        switch (activeView) {
+            case 'console':
+                return <Console onNavigate={setActiveView} />;
+            case 'logs':
+                return <Logs />;
+            case 'settings':
+                return <Settings onClose={() => setActiveView('console')} />;
+            case 'account':
+                return <Account />;
+            case 'rules':
+                return <Rules />;
+            default:
+                return <Console onNavigate={setActiveView} />;
+        }
+    };
 
     return (
-        <div className="app">
-            <main className="app-content">
+        <>
+            {/* Main Content Area */}
+            <div className="main-content">
                 <AnimatePresence mode="wait">
                     <motion.div
-                        key={activeTab}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.2 }}
-                        style={{ height: '100%' }}
+                        key={activeView}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15 }}
+                        style={{ height: '100%', display: 'flex', flexDirection: 'column' }}
                     >
-                        {activeTab === 'console' && <Console />}
-                        {activeTab === 'history' && <History />}
-                        {activeTab === 'settings' && <Settings />}
+                        {renderView()}
                     </motion.div>
                 </AnimatePresence>
-            </main>
+            </div>
 
-            <nav className="tab-nav">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab.id}
-                        className={`tab-item ${activeTab === tab.id ? 'active' : ''}`}
-                        onClick={() => setActiveTab(tab.id)}
-                    >
-                        {tab.icon}
-                        <span>{tab.label}</span>
-                    </button>
-                ))}
+            {/* Vertical Navigation Sidebar */}
+            <nav className="nav-sidebar">
+                <div className="nav-sidebar-top">
+                    {topNavItems.map((item) => (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveView(item.id)}
+                            className={`nav-btn ${activeView === item.id ? 'active' : ''}`}
+                        >
+                            <span className="material-symbols-outlined" style={{ fontSize: 24 }}>
+                                {item.icon}
+                            </span>
+                            <span className="nav-tooltip">{item.label}</span>
+                        </button>
+                    ))}
+                </div>
+
+                <div className="nav-sidebar-bottom">
+                    {bottomNavItems.map((item) => (
+                        <button
+                            key={item.id}
+                            onClick={() => setActiveView(item.id)}
+                            className={`nav-btn ${activeView === item.id ? 'active' : ''}`}
+                        >
+                            <span className="material-symbols-outlined" style={{ fontSize: 24 }}>
+                                {item.icon}
+                            </span>
+                            <span className="nav-tooltip">{item.label}</span>
+                        </button>
+                    ))}
+                </div>
             </nav>
-
-            <style>{`
-        .app {
-          display: flex;
-          flex-direction: column;
-          height: 100%;
-          background: var(--bg-primary);
-        }
-        
-        .app-content {
-          flex: 1;
-          overflow-y: auto;
-          overflow-x: hidden;
-        }
-      `}</style>
-        </div>
+        </>
     );
 }

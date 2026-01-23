@@ -1,331 +1,567 @@
 /**
- * Settings View - Configuration with REAL data
+ * Settings View - Protection Settings Dashboard matching protection_settings_dashboard design
  */
 
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Toggle } from '../components/Toggle';
-import { Slider } from '../components/Slider';
-import {
-    KeyIcon,
-    UserIcon,
-    AlertTriangleIcon,
-    SearchIcon,
-} from '../components/Icons';
-import {
-    useStats,
-    useConfig,
-    useActivityLog,
-    getTotalEntities,
-    formatRelativeTime,
-} from '../hooks/useBackgroundData';
+import React, { useState } from 'react';
+import { useStats, getTotalEntities } from '../hooks/useBackgroundData';
 
-export function Settings() {
-    const { stats } = useStats();
-    const { config, updateConfig } = useConfig();
-    const { activities } = useActivityLog();
+interface SettingsProps {
+    onClose?: () => void;
+}
 
-    const totalEntities = stats ? getTotalEntities(stats.entitiesProtected) : 0;
+interface SensitivitySettings {
+    credentialsEnabled?: boolean;
+    credentialsLevel?: number;
+    piiEnabled?: boolean;
+    piiLevel?: number;
+    financialEnabled?: boolean;
+    financialLevel?: number;
+    locationEnabled?: boolean;
+    locationLevel?: number;
+}
 
-    // Get recent interceptions for live view
-    const liveInterceptions = activities
-        .filter(a => a.type === 'redacted')
-        .slice(0, 3)
-        .map(a => ({
-            id: a.id,
-            platform: a.platform,
-            type: a.entityTypes[0] ?? 'PII',
-            time: formatRelativeTime(a.timestamp),
-            count: a.entitiesCount,
-        }));
+// Toggle Switch Component
+function Toggle({ active, onToggle }: { active: boolean; onToggle: () => void }) {
+    return (
+        <button
+            onClick={onToggle}
+            className={`toggle ${active ? 'active' : ''}`}
+        >
+            <div className="toggle-thumb" />
+        </button>
+    );
+}
+
+// Slider Component
+function Slider({
+    value,
+    onChange,
+    label,
+}: {
+    value: number;
+    onChange: (value: number) => void;
+    label: string;
+}) {
+    const percentage = value;
 
     return (
-        <div style={{ height: '100%', overflowY: 'auto' }}>
-            {/* Header */}
-            <div style={{
-                padding: 'var(--space-lg)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-            }}>
-                <div>
-                    <h1 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)' }}>
-                        Protection Console
-                    </h1>
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 6,
-                        fontSize: 12,
-                        color: 'var(--accent-primary)',
-                        marginTop: 4,
-                    }}>
-                        <div
-                            style={{
-                                width: 6,
-                                height: 6,
-                                borderRadius: '50%',
-                                background: 'var(--accent-primary)',
-                            }}
-                        />
-                        OPERATIONAL • {stats?.sessionId ?? '---'}
+        <div className="slider-container">
+            <div className="slider-header">
+                <span className="slider-label">Filter Level</span>
+                <span className={`slider-value ${value > 80 ? 'dark' : ''}`}>
+                    {label}
+                </span>
+            </div>
+            <div className="slider-track" style={{ position: 'relative' }}>
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={value}
+                    onChange={(e) => onChange(Number(e.target.value))}
+                    style={{
+                        position: 'absolute',
+                        width: '100%',
+                        height: '100%',
+                        opacity: 0,
+                        cursor: 'pointer',
+                        zIndex: 10,
+                    }}
+                />
+                <div
+                    className="slider-fill"
+                    style={{ width: `calc(${percentage}% - 4px)` }}
+                />
+                <div
+                    className="slider-thumb"
+                    style={{ left: `${percentage}%` }}
+                />
+            </div>
+        </div>
+    );
+}
+
+// Sensitivity Category Card
+function SensitivityCard({
+    icon,
+    title,
+    subtitle,
+    enabled,
+    onToggle,
+    sliderValue,
+    sliderLabel,
+    onSliderChange,
+    filled = true,
+}: {
+    icon: string;
+    title: string;
+    subtitle: string;
+    enabled: boolean;
+    onToggle: () => void;
+    sliderValue: number;
+    sliderLabel: string;
+    onSliderChange: (value: number) => void;
+    filled?: boolean;
+}) {
+    return (
+        <div className="sensitivity-card">
+            <div className="sensitivity-header">
+                <div className="sensitivity-info">
+                    <div className={`sensitivity-icon ${filled ? 'filled' : ''}`}>
+                        <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                            {icon}
+                        </span>
+                    </div>
+                    <div>
+                        <div className="sensitivity-title">{title}</div>
+                        <div className="sensitivity-subtitle">{subtitle}</div>
                     </div>
                 </div>
+                <Toggle active={enabled} onToggle={onToggle} />
             </div>
+            <Slider
+                value={sliderValue}
+                onChange={onSliderChange}
+                label={sliderLabel}
+            />
+        </div>
+    );
+}
 
-            {/* Stats Grid */}
-            <div style={{ padding: '0 var(--space-lg) var(--space-lg)' }}>
-                <div className="stats-grid">
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="glass-card stat-card"
-                    >
-                        <div className="stat-value">
-                            {totalEntities < 1000 ? totalEntities : `${(totalEntities / 1000).toFixed(1)}k`}
-                        </div>
-                        <div className="stat-label">ENTITIES PROTECTED</div>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.05 }}
-                        className="glass-card stat-card"
-                    >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-                            <div className="stat-value">{stats?.totalInterceptions ?? 0}</div>
-                            <div
-                                style={{
-                                    width: 28,
-                                    height: 28,
-                                    borderRadius: 'var(--radius-md)',
-                                    background: 'rgba(0, 212, 170, 0.15)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                }}
-                            >
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" strokeWidth="2.5">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                </svg>
-                            </div>
-                        </div>
-                        <div className="stat-label">INTERCEPTIONS</div>
-                    </motion.div>
-                </div>
-            </div>
-
-            {/* Detection Settings */}
-            <div style={{ padding: '0 var(--space-lg)' }}>
+// Log Preview Item
+function LogPreviewItem({
+    title,
+    time,
+    tag,
+    value,
+    filled = false,
+}: {
+    title: string;
+    time: string;
+    tag: string;
+    value: string;
+    filled?: boolean;
+}) {
+    return (
+        <div style={{
+            display: 'flex',
+            gap: 12,
+            alignItems: 'flex-start',
+            padding: 12,
+            borderBottom: '3px solid var(--mono-black)',
+            cursor: 'pointer',
+            transition: 'background 0.15s ease',
+        }}
+            onMouseOver={(e) => e.currentTarget.style.background = 'var(--mono-gray-100)'}
+            onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+        >
+            <div style={{
+                width: 12,
+                height: 12,
+                marginTop: 4,
+                background: filled ? 'var(--mono-black)' : 'var(--mono-card)',
+                border: filled ? 'none' : '3px solid var(--mono-black)',
+                flexShrink: 0,
+            }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'center',
-                    marginBottom: 'var(--space-md)',
+                    alignItems: 'flex-start',
+                    marginBottom: 4,
                 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" strokeWidth="2">
-                            <line x1="4" y1="21" x2="4" y2="14" />
-                            <line x1="4" y1="10" x2="4" y2="3" />
-                            <line x1="12" y1="21" x2="12" y2="12" />
-                            <line x1="12" y1="8" x2="12" y2="3" />
-                            <line x1="20" y1="21" x2="20" y2="16" />
-                            <line x1="20" y1="12" x2="20" y2="3" />
-                        </svg>
-                        <h2 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                            Detection Settings
-                        </h2>
+                    <h4 style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                    }}>
+                        {title}
+                    </h4>
+                    <span style={{
+                        fontSize: 10,
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 700,
+                    }}>
+                        {time}
+                    </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        background: filled ? 'var(--mono-black)' : 'transparent',
+                        color: filled ? 'var(--mono-card)' : 'var(--mono-black)',
+                        border: '2px solid var(--mono-black)',
+                        padding: '2px 6px',
+                        fontSize: 9,
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                    }}>
+                        {tag}
+                    </span>
+                    <span style={{
+                        fontSize: 10,
+                        fontWeight: 700,
+                        color: 'var(--mono-gray-500)',
+                        textTransform: 'uppercase',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}>
+                        {value}
+                    </span>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export function Settings({ onClose }: SettingsProps) {
+    const { stats } = useStats();
+
+    // Local state for settings
+    const [credentialsEnabled, setCredentialsEnabled] = useState(true);
+    const [credentialsLevel, setCredentialsLevel] = useState(100);
+    const [piiEnabled, setPiiEnabled] = useState(true);
+    const [piiLevel, setPiiLevel] = useState(60);
+    const [financialEnabled, setFinancialEnabled] = useState(true);
+    const [financialLevel, setFinancialLevel] = useState(80);
+    const [locationEnabled, setLocationEnabled] = useState(false);
+    const [locationLevel, setLocationLevel] = useState(30);
+
+    // Load settings from chrome.storage on mount
+    React.useEffect(() => {
+        if (typeof chrome !== 'undefined' && chrome.storage) {
+            chrome.storage.local.get(['sensitivitySettings'], (result: { sensitivitySettings?: SensitivitySettings }) => {
+                if (result.sensitivitySettings) {
+                    const s = result.sensitivitySettings;
+                    setCredentialsEnabled(s.credentialsEnabled ?? true);
+                    setCredentialsLevel(s.credentialsLevel ?? 100);
+                    setPiiEnabled(s.piiEnabled ?? true);
+                    setPiiLevel(s.piiLevel ?? 60);
+                    setFinancialEnabled(s.financialEnabled ?? true);
+                    setFinancialLevel(s.financialLevel ?? 80);
+                    setLocationEnabled(s.locationEnabled ?? false);
+                    setLocationLevel(s.locationLevel ?? 30);
+                }
+            });
+        }
+    }, []);
+
+    // Save settings to chrome.storage on change
+    const saveSettings = React.useCallback(() => {
+        if (typeof chrome !== 'undefined' && chrome.storage) {
+            chrome.storage.local.set({
+                sensitivitySettings: {
+                    credentialsEnabled,
+                    credentialsLevel,
+                    piiEnabled,
+                    piiLevel,
+                    financialEnabled,
+                    financialLevel,
+                    locationEnabled,
+                    locationLevel,
+                }
+            });
+        }
+    }, [credentialsEnabled, credentialsLevel, piiEnabled, piiLevel, financialEnabled, financialLevel, locationEnabled, locationLevel]);
+
+    React.useEffect(() => {
+        saveSettings();
+    }, [saveSettings]);
+
+    // Reset to defaults
+    const resetDefaults = () => {
+        setCredentialsEnabled(true);
+        setCredentialsLevel(80);
+        setPiiEnabled(true);
+        setPiiLevel(60);
+        setFinancialEnabled(true);
+        setFinancialLevel(80);
+        setLocationEnabled(false);
+        setLocationLevel(50);
+    };
+
+    // Stats
+    const redactedCount = stats?.entitiesProtected ? getTotalEntities(stats.entitiesProtected) : 24500;
+    const threatsBlocked = stats?.totalInterceptions ?? 142;
+
+    const getSliderLabel = (value: number): string => {
+        if (value >= 90) return 'Strict';
+        if (value >= 60) return 'Standard';
+        if (value >= 30) return 'Relaxed';
+        return 'Minimal';
+    };
+
+    return (
+        <div style={{
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            background: 'var(--mono-bg)',
+            position: 'relative',
+        }}>
+            {/* Header */}
+            <header style={{
+                height: 64,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '0 16px',
+                background: 'var(--mono-black)',
+                color: 'var(--mono-card)',
+                borderBottom: '3px solid var(--mono-black)',
+                flexShrink: 0,
+            }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{
+                        width: 32,
+                        height: 32,
+                        background: 'var(--mono-card)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '3px solid var(--mono-card)',
+                    }}>
+                        <span className="material-symbols-outlined" style={{ fontSize: 20, color: 'var(--mono-black)' }}>
+                            shield_lock
+                        </span>
+                    </div>
+                    <div>
+                        <h1 style={{
+                            fontSize: 14,
+                            fontWeight: 700,
+                            textTransform: 'uppercase',
+                            letterSpacing: '-0.5px',
+                            lineHeight: 1,
+                        }}>
+                            Privacy Guard
+                        </h1>
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            marginTop: 4,
+                        }}>
+                            <div style={{
+                                width: 8,
+                                height: 8,
+                                background: '#4ade80',
+                                border: '1px solid #4ade80',
+                            }} />
+                            <span style={{
+                                fontSize: 9,
+                                fontWeight: 700,
+                                textTransform: 'uppercase',
+                                letterSpacing: '1px',
+                                opacity: 0.8,
+                            }}>
+                                Active
+                            </span>
+                        </div>
                     </div>
                 </div>
-
-                {/* Sensitivity Slider */}
-                <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="glass-card"
-                    style={{ padding: 'var(--space-lg)', marginBottom: 'var(--space-md)' }}
+                <button
+                    onClick={onClose}
+                    style={{
+                        width: 32,
+                        height: 32,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: 'var(--mono-card)',
+                        color: 'var(--mono-black)',
+                        border: '3px solid var(--mono-card)',
+                        cursor: 'pointer',
+                        transition: 'background 0.15s ease',
+                    }}
                 >
-                    <Slider
-                        value={config.sensitivity}
-                        onChange={(sensitivity) => updateConfig({ sensitivity })}
-                    />
-                </motion.div>
+                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                        close
+                    </span>
+                </button>
+            </header>
 
-                {/* Category Toggles */}
-                <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.05 }}
-                    className="glass-card"
-                    style={{ padding: 'var(--space-lg)', marginBottom: 'var(--space-md)' }}
-                >
-                    <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 'var(--space-lg)',
-                    }}>
-                        <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center' }}>
-                            <div
-                                style={{
-                                    width: 32,
-                                    height: 32,
-                                    borderRadius: 'var(--radius-md)',
-                                    background: 'rgba(0, 212, 170, 0.15)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    color: 'var(--accent-primary)',
-                                }}
-                            >
-                                <div style={{ width: 16, height: 16 }}><UserIcon /></div>
+            {/* Content */}
+            <main style={{
+                flex: 1,
+                overflowY: 'auto',
+                overflowX: 'hidden',
+                padding: 16,
+                paddingBottom: 80,
+            }} className="hide-scrollbar">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+
+                    {/* Stats Grid */}
+                    <div className="stats-grid">
+                        <div className="stat-card light">
+                            <div className="stat-header">
+                                <span className="stat-label">Redacted</span>
+                                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                    visibility_off
+                                </span>
                             </div>
-                            <div>
-                                <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
-                                    PII Data
-                                </div>
-                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
-                                    Names, SSN, Phones, Emails
-                                </div>
+                            <div className="stat-value">
+                                {redactedCount >= 1000
+                                    ? `${(redactedCount / 1000).toFixed(1)}k`
+                                    : redactedCount.toString()}
                             </div>
+                            <span className="stat-change positive">+12%</span>
                         </div>
-                        <Toggle
-                            enabled={config.piiEnabled}
-                            onChange={() => updateConfig({ piiEnabled: !config.piiEnabled })}
-                        />
+                        <div className="stat-card dark">
+                            <div className="stat-header">
+                                <span className="stat-label">Threats</span>
+                                <span className="material-symbols-outlined" style={{ fontSize: 16 }}>
+                                    security
+                                </span>
+                            </div>
+                            <div className="stat-value">{threatsBlocked}</div>
+                            <span className="stat-change safe">SAFE</span>
+                        </div>
                     </div>
 
-                    <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 'var(--space-lg)',
-                    }}>
-                        <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center' }}>
-                            <div
-                                style={{
-                                    width: 32,
-                                    height: 32,
-                                    borderRadius: 'var(--radius-md)',
-                                    background: 'rgba(0, 184, 148, 0.15)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    color: 'var(--accent-green)',
-                                }}
-                            >
-                                <div style={{ width: 16, height: 16 }}><KeyIcon /></div>
-                            </div>
-                            <div>
-                                <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
-                                    API Keys & Secrets
-                                </div>
-                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
-                                    AWS, Stripe, OpenAI keys
-                                </div>
-                            </div>
-                        </div>
-                        <Toggle
-                            enabled={config.secretsEnabled}
-                            onChange={() => updateConfig({ secretsEnabled: !config.secretsEnabled })}
-                        />
-                    </div>
-
-                    <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                    }}>
-                        <div style={{ display: 'flex', gap: 'var(--space-md)', alignItems: 'center' }}>
-                            <div
-                                style={{
-                                    width: 32,
-                                    height: 32,
-                                    borderRadius: 'var(--radius-md)',
-                                    background: 'rgba(253, 203, 110, 0.15)',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    color: 'var(--accent-orange)',
-                                }}
-                            >
-                                <div style={{ width: 16, height: 16 }}><AlertTriangleIcon /></div>
-                            </div>
-                            <div>
-                                <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
-                                    Financial Data
-                                </div>
-                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
-                                    Credit cards, SSNs
-                                </div>
-                            </div>
-                        </div>
-                        <Toggle
-                            enabled={config.financialEnabled}
-                            onChange={() => updateConfig({ financialEnabled: !config.financialEnabled })}
-                        />
-                    </div>
-                </motion.div>
-            </div>
-
-            {/* Live Interceptions */}
-            {liveInterceptions.length > 0 && (
-                <div style={{ padding: 'var(--space-lg)' }}>
-                    <div style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 'var(--space-md)',
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-                            <div className="activity-dot" />
-                            <h2 style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>
-                                Recent Detections
+                    {/* Sensitivity Section */}
+                    <div>
+                        <div className="section-header" style={{ paddingLeft: 4, paddingRight: 4 }}>
+                            <h2 className="section-title">
+                                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                                    tune
+                                </span>
+                                Sensitivity
                             </h2>
+                            <button
+                                onClick={resetDefaults}
+                                style={{
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    textTransform: 'uppercase',
+                                    textDecoration: 'underline',
+                                    textUnderlineOffset: 2,
+                                    background: 'transparent',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    padding: 4,
+                                }}>
+                                Reset
+                            </button>
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                            <SensitivityCard
+                                icon="key"
+                                title="Credentials"
+                                subtitle="AWS, Stripe, Keys"
+                                enabled={credentialsEnabled}
+                                onToggle={() => setCredentialsEnabled(!credentialsEnabled)}
+                                sliderValue={credentialsLevel}
+                                sliderLabel={getSliderLabel(credentialsLevel)}
+                                onSliderChange={setCredentialsLevel}
+                                filled={true}
+                            />
+                            <SensitivityCard
+                                icon="badge"
+                                title="PII Data"
+                                subtitle="SSN, Phone, Email"
+                                enabled={piiEnabled}
+                                onToggle={() => setPiiEnabled(!piiEnabled)}
+                                sliderValue={piiLevel}
+                                sliderLabel={getSliderLabel(piiLevel)}
+                                onSliderChange={setPiiLevel}
+                                filled={false}
+                            />
+                            <SensitivityCard
+                                icon="credit_card"
+                                title="Financial"
+                                subtitle="CCs, IBANs"
+                                enabled={financialEnabled}
+                                onToggle={() => setFinancialEnabled(!financialEnabled)}
+                                sliderValue={financialLevel}
+                                sliderLabel={getSliderLabel(financialLevel)}
+                                onSliderChange={setFinancialLevel}
+                                filled={false}
+                            />
+                            <SensitivityCard
+                                icon="location_on"
+                                title="Location"
+                                subtitle="IP Spoofing"
+                                enabled={locationEnabled}
+                                onToggle={() => setLocationEnabled(!locationEnabled)}
+                                sliderValue={locationLevel}
+                                sliderLabel={getSliderLabel(locationLevel)}
+                                onSliderChange={setLocationLevel}
+                                filled={false}
+                            />
                         </div>
                     </div>
 
-                    {liveInterceptions.map((item, index) => (
-                        <motion.div
-                            key={item.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
-                            className="glass-card"
-                            style={{
-                                padding: 'var(--space-md)',
-                                marginBottom: 'var(--space-sm)',
+                    {/* Latest Logs */}
+                    <div>
+                        <div className="section-header" style={{ paddingLeft: 4, paddingRight: 4 }}>
+                            <h2 className="section-title">
+                                <span className="material-symbols-outlined" style={{ fontSize: 18 }}>
+                                    history
+                                </span>
+                                Latest Logs
+                            </h2>
+                            <button style={{
+                                width: 24,
+                                height: 24,
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'space-between',
-                            }}
-                        >
-                            <div>
-                                <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)' }}>
-                                    {item.platform}
-                                </div>
-                                <div style={{ fontSize: 11, color: 'var(--text-tertiary)' }}>
-                                    {item.count} items • {item.time}
-                                </div>
-                            </div>
-                            <span
-                                style={{
-                                    padding: '4px 8px',
-                                    fontSize: 10,
-                                    fontWeight: 600,
-                                    background: 'rgba(0, 212, 170, 0.15)',
-                                    color: 'var(--accent-primary)',
-                                    borderRadius: 'var(--radius-sm)',
-                                    textTransform: 'uppercase',
-                                }}
-                            >
-                                {item.type}
-                            </span>
-                        </motion.div>
-                    ))}
+                                justifyContent: 'center',
+                                background: 'var(--mono-card)',
+                                border: '3px solid var(--mono-black)',
+                                cursor: 'pointer',
+                            }}>
+                                <span className="material-symbols-outlined" style={{ fontSize: 14 }}>
+                                    arrow_forward
+                                </span>
+                            </button>
+                        </div>
+
+                        <div style={{
+                            background: 'var(--mono-card)',
+                            border: '3px solid var(--mono-black)',
+                        }}>
+                            <LogPreviewItem
+                                title="OpenAI Chat"
+                                time="10:42"
+                                tag="Key"
+                                value="sk-proj-********************"
+                                filled={true}
+                            />
+                            <LogPreviewItem
+                                title="Claude"
+                                time="09:15"
+                                tag="PII"
+                                value="user@company.com"
+                                filled={false}
+                            />
+                        </div>
+                    </div>
                 </div>
-            )}
+            </main>
+
+            {/* Footer Action */}
+            <div style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                background: 'var(--mono-bg)',
+                borderTop: '3px solid var(--mono-black)',
+                padding: 16,
+            }}>
+                <button
+                    className="btn btn-primary btn-full"
+                    style={{ height: 48, gap: 8 }}
+                >
+                    <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
+                        security_update_good
+                    </span>
+                    Run Scan
+                </button>
+            </div>
         </div>
     );
 }

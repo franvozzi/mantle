@@ -122,6 +122,7 @@ class ContentInterceptor {
         }
 
         const text = this.getInputText(input);
+        console.log('[Mantle] Submit event detected:', { type, hasText: !!text?.trim(), textLength: text?.length, textPreview: text?.substring(0, 50) });
         if (!text?.trim()) return;
 
         // If text matches our last scrubbed text, allow through
@@ -283,6 +284,8 @@ class ContentInterceptor {
                 createMessage('ANALYZE_TEXT', text)
             );
 
+            console.log('[Mantle] Analysis response:', { entitiesFound: response.entities.length, entities: response.entities.map(e => ({ type: e.type, value: e.value })) });
+
             if (response.entities.length > 0) {
                 console.log(`[Mantle] Found ${response.entities.length} sensitive items`);
 
@@ -294,7 +297,7 @@ class ContentInterceptor {
                 this.showNotification(response.entities.length);
 
                 // Small delay for framework reactivity
-                await this.delay(50);
+                await this.delay(100);
             } else {
                 console.log('[Mantle] No sensitive data found');
                 this.lastScrubbedText = text;
@@ -359,6 +362,11 @@ class ContentInterceptor {
      * Set text in input element
      */
     private setInputText(input: Element, text: string): void {
+        // Ensure element is focused for commands to work
+        if (input instanceof HTMLElement) {
+            input.focus();
+        }
+
         if (input instanceof HTMLTextAreaElement) {
             input.value = text;
             input.dispatchEvent(new Event('input', { bubbles: true }));
