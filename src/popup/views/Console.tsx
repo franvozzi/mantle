@@ -32,15 +32,21 @@ function ProtectionCard({
     subtitle,
     enabled = true,
     disabled = false,
+    onClick,
 }: {
     icon: string;
     title: string;
     subtitle: string;
     enabled?: boolean;
     disabled?: boolean;
+    onClick?: () => void;
 }) {
     return (
-        <div className={`protection-card ${disabled ? 'disabled' : ''}`}>
+        <div
+            className={`protection-card ${disabled ? 'disabled' : ''}`}
+            onClick={() => !disabled && onClick?.()}
+            style={{ cursor: disabled ? 'default' : 'pointer' }}
+        >
             <div className="protection-card-header">
                 <span className="material-symbols-outlined protection-card-icon">
                     {icon}
@@ -52,6 +58,22 @@ function ProtectionCard({
         </div>
     );
 }
+
+// ... (ActivityItem kept as is, not redefining it here but assuming it is unchanged if I don't touch it. 
+// Wait, replace_file_content replaces the chunk. I need to be careful not to cut off ActivityItem if I include it in the range.
+// The range starts at 29 (ProtectionCard definition) and I should probably include up to where I use it in Console component.)
+
+// ... checking line numbers ...
+// ProtectionCard starts at 29.
+// Console component definition starts at 86.
+// I will target ProtectionCard first, then the Console component logic separately or in one go if contiguous?
+// They are not contiguous enough to do cleanly in one go without replacing functionality I don't want to touch (like ActivityItem).
+// I will split this into two calls for safety.
+// Call 1: Update ProtectionCard definition.
+// Call 2: Update Console component logic (props, state, usage).
+
+// Actually, I'll do the `ProtectionCard` update first.
+
 
 // Activity Item Component
 function ActivityItem({
@@ -88,6 +110,38 @@ export function Console({ onNavigate }: ConsoleProps) {
     const { enabled: isActive, toggle: toggleActive } = useProtection();
     const [showModal, setShowModal] = React.useState(false);
     const [detectedItems, setDetectedItems] = React.useState<DetectedItem[]>([]);
+    const [isEditing, setIsEditing] = React.useState(false);
+    const [settings, setSettings] = React.useState({
+        piiEnabled: true,
+        financialEnabled: true,
+        credentialsEnabled: true,
+        locationEnabled: false,
+    });
+
+    // Load settings
+    React.useEffect(() => {
+        if (typeof chrome !== 'undefined' && chrome.storage) {
+            chrome.storage.local.get(['sensitivitySettings'], (result) => {
+                if (result.sensitivitySettings) {
+                    setSettings(prev => ({ ...prev, ...result.sensitivitySettings }));
+                }
+            });
+        }
+    }, []);
+
+    const toggleSetting = (key: keyof typeof settings) => {
+        if (!isEditing) return;
+        const newSettings = { ...settings, [key]: !settings[key] };
+        setSettings(newSettings);
+        if (typeof chrome !== 'undefined' && chrome.storage) {
+            chrome.storage.local.get(['sensitivitySettings'], (result) => {
+                const current = result.sensitivitySettings || {};
+                chrome.storage.local.set({
+                    sensitivitySettings: { ...current, ...newSettings }
+                });
+            });
+        }
+    };
 
     // Listen for detection events
     React.useEffect(() => {
@@ -200,17 +254,24 @@ export function Console({ onNavigate }: ConsoleProps) {
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                                 <div>
                                     <div className="status-indicator">
-                                        <span className="status-dot active" style={{ position: 'relative' }}>
-                                            <span style={{
+                                        <span className={`status-dot ${isActive ? 'active' : ''}`} style={{
+                                            position: 'relative',
+                                            background: isActive ? 'var(--mono-black)' : 'var(--mono-gray-400)'
+                                        }}>
+                                            {isActive && <span style={{
                                                 position: 'absolute',
                                                 inset: 0,
                                                 background: 'var(--mono-black)',
                                                 animation: 'ping 1s cubic-bezier(0, 0, 0.2, 1) infinite',
-                                            }} />
+                                            }} />}
                                         </span>
-                                        <span className="status-label">System Active</span>
+                                        <span className="status-label">
+                                            {isActive ? 'System Active' : 'System Paused'}
+                                        </span>
                                     </div>
-                                    <div className="status-value">Protected</div>
+                                    <div className="status-value">
+                                        {isActive ? 'Protected' : 'Paused'}
+                                    </div>
                                 </div>
                                 <Toggle active={isActive} onToggle={toggleActive} />
                             </div>
@@ -219,7 +280,13 @@ export function Console({ onNavigate }: ConsoleProps) {
                             <div className="divider" />
 
                             {/* Scrubbing Mode */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 12,
+                                opacity: isActive ? 1 : 0.5,
+                                transition: 'opacity 0.2s ease'
+                            }}>
                                 <div style={{
                                     width: 40,
                                     height: 40,
@@ -250,7 +317,7 @@ export function Console({ onNavigate }: ConsoleProps) {
                                         color: 'var(--mono-gray-500)',
                                         marginTop: 4,
                                     }}>
-                                        Anonymizing outgoing traffic.
+                                        {isActive ? 'Anonymizing outgoing traffic.' : 'Traffic anonymization disabled.'}
                                     </div>
                                 </div>
                             </div>
@@ -290,33 +357,45 @@ export function Console({ onNavigate }: ConsoleProps) {
                     <div>
                         <div className="section-header" style={{ marginLeft: 4, marginRight: 4 }}>
                             <h3 className="section-title">Protection Matrix</h3>
-                            <button className="btn btn-secondary btn-sm">Edit</button>
+                            <button
+                                className={`btn btn-sm ${isEditing ? 'btn-primary' : 'btn-secondary'}`}
+                                onClick={() => setIsEditing(!isEditing)}
+                            >
+                                {isEditing ? 'Done' : 'Edit'}
+                            </button>
                         </div>
                         <div className="protection-grid">
                             <ProtectionCard
                                 icon="badge"
                                 title="PII Data"
                                 subtitle="Names, Emails"
-                                enabled={true}
+                                enabled={settings.piiEnabled}
+                                disabled={!isEditing && !settings.piiEnabled}
+                                onClick={() => toggleSetting('piiEnabled')}
                             />
                             <ProtectionCard
                                 icon="credit_card"
                                 title="Financial"
                                 subtitle="CCs, IBANs"
-                                enabled={true}
+                                enabled={settings.financialEnabled}
+                                disabled={!isEditing && !settings.financialEnabled}
+                                onClick={() => toggleSetting('financialEnabled')}
                             />
                             <ProtectionCard
                                 icon="key"
                                 title="Secrets"
                                 subtitle="API Keys"
-                                enabled={true}
+                                enabled={settings.credentialsEnabled}
+                                disabled={!isEditing && !settings.credentialsEnabled}
+                                onClick={() => toggleSetting('credentialsEnabled')}
                             />
                             <ProtectionCard
                                 icon="location_on"
                                 title="Location"
                                 subtitle="IP Spoofing"
-                                enabled={false}
-                                disabled={true}
+                                enabled={settings.locationEnabled}
+                                disabled={!isEditing && !settings.locationEnabled}
+                                onClick={() => toggleSetting('locationEnabled')}
                             />
                         </div>
                     </div>

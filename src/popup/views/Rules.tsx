@@ -23,7 +23,7 @@ function FeatureItem({ label, index }: { label: string; index: number }) {
                 border: '3px solid var(--mono-black)',
             }}
         >
-            <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--mono-gray-400)' }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'var(--mono-gray-400)', fontVariationSettings: "'FILL' 1" }}>
                 check_circle
             </span>
             <span style={{
@@ -44,7 +44,7 @@ export function Rules() {
                 <div className="header-logo">
                     <div className="header-icon">
                         <span className="material-symbols-outlined" style={{ fontSize: 20 }}>
-                            rule
+                            playlist_remove
                         </span>
                     </div>
                     <div>
