@@ -50,23 +50,28 @@ export const PLATFORMS: Record<string, PlatformConfig> = {
         domains: ['claude.ai'],
         selectors: {
             input: [
+                'div.ProseMirror[contenteditable="true"]',
                 'div[contenteditable="true"]',
                 'div[role="textbox"]',
                 '[data-placeholder]',
-                'div.ProseMirror',
+                'fieldset textarea',
+                'div.editor-content'
             ],
             submit: [
                 'button[aria-label="Send Message"]',
+                'button[aria-label="Send"]',
                 'button[aria-label*="Send"]',
                 'button[aria-label*="send"]',
                 'button[type="submit"]',
                 'button:has(svg)',
+                '[data-testid="send-button"]'
             ],
             response: [
                 'div.font-claude-message',
                 '[data-testid="response-message"]',
                 '.prose',
                 'div[data-is-streaming]',
+                'div.grid-cols-1' // Common wrapper for messages
             ],
         },
     },

@@ -485,17 +485,19 @@ class ContentInterceptor {
             position: 'fixed',
             bottom: '80px',
             right: '20px',
-            padding: '12px 20px',
-            background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
-            color: '#00d4ff',
-            borderRadius: '8px',
-            fontSize: '14px',
-            fontWeight: '500',
+            padding: '16px 24px', // More padding
+            background: '#FFFFFF', // White background
+            color: '#000000', // Black text
+            borderRadius: '0', // Sharp corners
+            fontSize: '12px',
+            fontWeight: '700', // Bold
+            textTransform: 'uppercase', // Uppercase
+            letterSpacing: '1px',
             zIndex: '999999',
-            boxShadow: '0 4px 20px rgba(0, 212, 255, 0.3)',
-            border: '1px solid rgba(0, 212, 255, 0.3)',
-            animation: 'slideIn 0.3s ease-out',
-            fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+            boxShadow: '4px 4px 0px 0px #000000', // Hard shadow
+            border: '3px solid #000000', // Thick border
+            animation: 'slideIn 0.3s cubic-bezier(0, 0, 0.2, 1)', // Sharper animation
+            fontFamily: "'Space Grotesk', system-ui, -apple-system, sans-serif", // Try to match font if loaded, fallback to system
         });
 
         if (!document.querySelector('#mantle-styles')) {
